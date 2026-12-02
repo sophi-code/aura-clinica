@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }} | AURA Clínica Independiente</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css" />
+  <link rel="stylesheet" href="/static/css/custom.css" />
+</head>
+<body>
+
+  {% include "partials/navbar.html" %}
+
+  <main>
+    {% if msg %}
+    <div class="container mt-4">
+      <div class="notification is-success is-light">{{ msg }}</div>
+    </div>
+    {% endif %}
+
+    {% if err %}
+    <div class="container mt-4">
+      <div class="notification is-danger is-light">{{ err }}</div>
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/footer.html" %}
+
+  <script src="/static/js/navbar.js"></script>
+</body>
+</html>

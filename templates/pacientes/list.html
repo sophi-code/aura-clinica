@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="box has-background-white is-shadowless" style="border: 1px solid #DFD8CC;">
+      <div class="level mb-4">
+        <div class="level-left">
+          <div>
+            <h1 class="title is-4 mb-1">Directorio General de Pacientes</h1>
+            <p class="is-size-7 has-text-grey">Busca pacientes por número de ID, nombre completo o documento.</p>
+          </div>
+        </div>
+        <div class="level-right">
+          <form method="get" action="/web/pacientes" class="field has-addons">
+            <div class="control">
+              <input class="input is-small" type="text" name="buscar" value="{{ filtro_buscar }}" placeholder="Buscar por ID o nombre..." />
+            </div>
+            <div class="control">
+              <button class="button is-small is-charcoal" type="submit">Buscar</button>
+            </div>
+            {% if filtro_buscar %}
+            <div class="control">
+              <a href="/web/pacientes" class="button is-small is-light">Limpiar</a>
+            </div>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="table is-fullwidth is-striped is-size-7">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Documento</th>
+              <th>Teléfono</th>
+              <th>Correo</th>
+              <th>RH</th>
+              <th>Alergias</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in pacientes %}
+            <tr>
+              <td><strong>#{{ p.id }}</strong></td>
+              <td>{{ p.nombre }}</td>
+              <td>{{ p.documento }}</td>
+              <td>{{ p.telefono }}</td>
+              <td>{{ p.correo }}</td>
+              <td>{{ p.tipo_sangre }}</td>
+              <td>{{ p.alergias }}</td>
+              <td>
+                <form method="post" action="/web/pacientes/{{ p.id }}/eliminar">
+                  <button class="button is-small is-danger is-light" type="submit">Eliminar</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="has-text-centered has-text-grey">No se encontraron pacientes.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

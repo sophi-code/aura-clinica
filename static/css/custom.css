@@ -1,0 +1,139 @@
+:root {
+  --bg-cream: #F6F3EE;
+  --bg-ivory: #FAF9F6;
+  --bg-sand: #EDE8E0;
+  --ink-dark: #1E1D1B;
+  --ink-muted: #5F5B54;
+  --border-soft: #DFD8CC;
+  --accent-gold: #8C7355;
+  --accent-sage: #4A6B5D;
+}
+
+html, body {
+  background-color: var(--bg-ivory);
+  color: var(--ink-dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+.top-bar {
+  background-color: var(--bg-sand);
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.1em;
+}
+
+.navbar.is-editorial {
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--border-soft);
+  padding: 0.35rem 0;
+}
+
+.navbar.is-editorial .navbar-item {
+  color: var(--ink-dark);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  border-radius: 4px;
+}
+
+.navbar.is-editorial .navbar-item:hover {
+  background-color: var(--bg-cream);
+  color: var(--accent-gold);
+}
+
+.hero-editorial {
+  background: linear-gradient(135deg, var(--bg-cream) 0%, #EFE9DF 100%);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.panel-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 1.5rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.panel-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(30, 29, 27, 0.06);
+}
+
+.stat-box {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.button.is-charcoal {
+  background-color: var(--ink-dark);
+  color: #FFFFFF;
+  border-color: var(--ink-dark);
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.button.is-charcoal:hover {
+  background-color: #363430;
+  color: #FFFFFF;
+}
+
+.button.is-sage {
+  background-color: var(--accent-sage);
+  color: #FFFFFF;
+  border-color: var(--accent-sage);
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.button.is-sage:hover {
+  background-color: #3B574B;
+  color: #FFFFFF;
+}
+
+.badge-horario {
+  background-color: var(--bg-cream);
+  border: 1px solid var(--border-soft);
+  color: var(--ink-dark);
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  display: block;
+}
+
+.table th {
+  background-color: var(--bg-cream);
+  color: var(--ink-dark);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.table td {
+  vertical-align: middle;
+}
+
+.footer.is-editorial {
+  background-color: var(--bg-cream);
+  border-top: 1px solid var(--border-soft);
+  color: var(--ink-muted);
+}

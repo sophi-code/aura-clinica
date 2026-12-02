@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="columns is-variable is-6">
+      <div class="column is-4">
+        <div class="box has-background-white is-shadowless" style="border: 1px solid #E5DFD5;">
+          <h2 class="title is-4 mb-4">Agendar Cita</h2>
+          <form method="post" action="/web/citas/nueva">
+            <div class="field">
+              <label class="label is-size-7">Paciente</label>
+              <div class="select is-fullwidth">
+                <select name="paciente_id" required>
+                  <option value="">Seleccione paciente...</option>
+                  {% for p in pacientes %}
+                  <option value="{{ p.id }}">{{ p.nombre }} ({{ p.documento }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label is-size-7">Médico</label>
+              <div class="select is-fullwidth">
+                <select name="medico_id" required>
+                  <option value="">Seleccione médico...</option>
+                  {% for m in medicos %}
+                  <option value="{{ m.id }}">{{ m.nombre }} - {{ m.especialidad }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label is-size-7">Fecha y Hora</label>
+              <input class="input" type="datetime-local" name="fecha_hora" required />
+            </div>
+
+            <div class="field">
+              <label class="label is-size-7">Motivo</label>
+              <textarea class="textarea" name="motivo" rows="2" minlength="3" maxlength="200" required></textarea>
+            </div>
+
+            <button type="submit" class="button is-charcoal is-fullwidth mt-4">Reservar Cita</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="column is-8">
+        <div class="box has-background-white is-shadowless" style="border: 1px solid #E5DFD5;">
+          <h2 class="title is-4 mb-4">Agenda de Citas</h2>
+
+          <form method="get" action="/web/citas" class="columns is-variable is-2 mb-4">
+            <div class="column is-4">
+              <div class="select is-small is-fullwidth">
+                <select name="estado">
+                  <option value="">Todos los estados</option>
+                  <option value="pendiente" {% if filtro_estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                  <option value="confirmada" {% if filtro_estado == 'confirmada' %}selected{% endif %}>Confirmada</option>
+                  <option value="atendida" {% if filtro_estado == 'atendida' %}selected{% endif %}>Atendida</option>
+                  <option value="cancelada" {% if filtro_estado == 'cancelada' %}selected{% endif %}>Cancelada</option>
+                </select>
+              </div>
+            </div>
+            <div class="column is-5">
+              <div class="select is-small is-fullwidth">
+                <select name="medico_id">
+                  <option value="">Todos los médicos</option>
+                  {% for m in medicos %}
+                  <option value="{{ m.id }}" {% if filtro_medico == m.id %}selected{% endif %}>{{ m.nombre }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="column is-3">
+              <button type="submit" class="button is-small is-charcoal is-fullwidth">Filtrar</button>
+            </div>
+          </form>
+
+          <div class="table-container">
+            <table class="table is-fullwidth is-striped is-size-7">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Fecha/Hora</th>
+                  <th>Paciente</th>
+                  <th>Médico</th>
+                  <th>Motivo</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for c in citas %}
+                <tr>
+                  <td><strong>{{ c.id }}</strong></td>
+                  <td>{{ c.fecha_hora.strftime('%Y-%m-%d %H:%M') }}</td>
+                  <td>{{ pacientes_map[c.paciente_id].nombre if c.paciente_id in pacientes_map else c.paciente_id }}</td>
+                  <td>{{ medicos_map[c.medico_id].nombre if c.medico_id in medicos_map else c.medico_id }}</td>
+                  <td>{{ c.motivo }}</td>
+                  <td><span class="tag is-light is-uppercase">{{ c.estado.value }}</span></td>
+                  <td>
+                    <div class="buttons are-small">
+                      {% if c.estado.value == 'pendiente' %}
+                      <form method="post" action="/web/citas/{{ c.id }}/estado/confirmar">
+                        <button class="button is-dark" type="submit">Confirmar</button>
+                      </form>
+                      {% endif %}
+                      {% if c.estado.value == 'confirmada' %}
+                      <form method="post" action="/web/citas/{{ c.id }}/estado/atender">
+                        <button class="button is-success is-light" type="submit">Atender</button>
+                      </form>
+                      {% endif %}
+                      {% if c.estado.value in ['pendiente', 'confirmada'] %}
+                      <form method="post" action="/web/citas/{{ c.id }}/estado/cancelar">
+                        <button class="button is-warning is-light" type="submit">Cancelar</button>
+                      </form>
+                      {% endif %}
+                      <form method="post" action="/web/citas/{{ c.id }}/eliminar">
+                        <button class="button is-danger is-light" type="submit">Eliminar</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="has-text-centered has-text-grey">No hay citas registradas.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

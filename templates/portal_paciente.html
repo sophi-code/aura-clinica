@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="level mb-5">
+      <div class="level-left">
+        <div>
+          <span class="tag is-light is-uppercase mb-1">Área de Pacientes</span>
+          <h1 class="title is-3">Portal del Paciente</h1>
+        </div>
+      </div>
+      <div class="level-right">
+        <div class="buttons">
+          {% if paciente_activo %}
+          <a href="/web/portal-paciente" class="button is-small is-warning is-light">Cerrar sesión</a>
+          {% endif %}
+          <a href="/" class="button is-small is-light">&larr; Volver al inicio</a>
+        </div>
+      </div>
+    </div>
+
+    {% if not paciente_activo %}
+    <!-- PANTALLA DE ACCESO: REGISTRO O INGRESO CON NOMBRE COMPLETO + CÉDULA -->
+    <div class="columns is-variable is-5">
+      <div class="column is-7">
+        <div class="panel-card">
+          <div>
+            <span class="tag is-dark is-light is-uppercase mb-2">¿Primera vez aquí?</span>
+            <h2 class="title is-4 mb-1">Regístrate como Paciente</h2>
+            <p class="is-size-7 has-text-grey mb-4">Completa tu ficha clínica para conocer el costo de cada consulta, ver los médicos disponibles y agendar citas.</p>
+            <form method="post" action="/web/pacientes/nuevo">
+              <input type="hidden" name="origen" value="/web/portal-paciente" />
+              <div class="columns is-multiline is-variable is-2">
+                <div class="column is-6">
+                  <label class="label is-size-7">Nombre completo *</label>
+                  <input class="input is-small" type="text" name="nombre" placeholder="Ej. Sofía Penagos" required />
+                </div>
+                <div class="column is-6">
+                  <label class="label is-size-7">Número de Cédula / Documento *</label>
+                  <input class="input is-small" type="text" name="documento" placeholder="Ej. 1020304050" required />
+                </div>
+                <div class="column is-6">
+                  <label class="label is-size-7">Teléfono *</label>
+                  <input class="input is-small" type="text" name="telefono" placeholder="Ej. 3001234567" required />
+                </div>
+                <div class="column is-6">
+                  <label class="label is-size-7">Fecha de nacimiento *</label>
+                  <input class="input is-small" type="date" name="fecha_nacimiento" required />
+                </div>
+                <div class="column is-8">
+                  <label class="label is-size-7">Correo electrónico</label>
+                  <input class="input is-small" type="email" name="correo" placeholder="correo@ejemplo.com" />
+                </div>
+                <div class="column is-4">
+                  <label class="label is-size-7">Grupo RH</label>
+                  <div class="select is-small is-fullwidth">
+                    <select name="tipo_sangre">
+                      <option value="O+">O+</option>
+                      <option value="O-">O-</option>
+                      <option value="A+">A+</option>
+                      <option value="A-">A-</option>
+                      <option value="B+">B+</option>
+                      <option value="B-">B-</option>
+                      <option value="AB+">AB+</option>
+                      <option value="AB-">AB-</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="column is-12">
+                  <label class="label is-size-7">Alergias o antecedentes importantes</label>
+                  <input class="input is-small" type="text" name="alergias" value="Ninguna" />
+                </div>
+              </div>
+              <button type="submit" class="button is-charcoal is-fullwidth mt-4">Registrarme y Entrar &rarr;</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="column is-5">
+        <div class="panel-card">
+          <div>
+            <span class="tag is-success is-light is-uppercase mb-2">¿Ya tienes cuenta?</span>
+            <h2 class="title is-4 mb-1">Ingresar a mi Portal</h2>
+            <p class="is-size-7 has-text-grey mb-4">Escribe el nombre completo y el número de cédula con el que te registraste.</p>
+
+            <form method="post" action="/web/portal-paciente/ingresar">
+              <div class="field">
+                <label class="label is-size-7">Nombre completo *</label>
+                <input class="input is-small" type="text" name="nombre" placeholder="Ej. Sofía Penagos" required />
+              </div>
+              <div class="field">
+                <label class="label is-size-7">Número de Cédula / Documento *</label>
+                <input class="input is-small" type="text" name="documento" placeholder="Ej. 1020304050" required />
+              </div>
+              <button type="submit" class="button is-sage is-fullwidth mt-4">Ingresar con mi Cédula &rarr;</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- PANEL PRIVADO DEL PACIENTE AUTENTICADO -->
+    <div class="notification is-white mb-5" style="border: 1px solid #DFD8CC;">
+      <div class="level is-mobile">
+        <div class="level-left">
+          <div>
+            <p class="is-size-7 has-text-grey is-uppercase">Ficha Clínica Activa</p>
+            <p class="title is-5 mb-0">Hola, {{ paciente_activo.nombre }} <span class="tag is-dark is-light ml-2">ID #{{ paciente_activo.id }}</span></p>
+            <p class="is-size-7 has-text-grey mt-1">Cédula: <strong>{{ paciente_activo.documento }}</strong> &bull; RH: <strong>{{ paciente_activo.tipo_sangre }}</strong> &bull; Alergias: {{ paciente_activo.alergias }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÉDICOS DISPONIBLES Y COSTOS DE CONSULTA -->
+    <div class="mb-6">
+      <div class="level mb-4">
+        <div class="level-left">
+          <div>
+            <h2 class="title is-4 mb-1">Médicos Disponibles y Costos</h2>
+            <p class="is-size-7 has-text-grey">Respeta los días y horas disponibles de cada médico al agendar tu cita.</p>
+          </div>
+        </div>
+        <div class="level-right">
+          <form method="get" action="/web/portal-paciente" class="field has-addons">
+            <input type="hidden" name="paciente_id" value="{{ paciente_activo.id }}" />
+            <div class="control">
+              <input class="input is-small" type="text" name="buscar_med" value="{{ buscar_med }}" placeholder="Buscar por ID, nombre o especialidad..." />
+            </div>
+            <div class="control">
+              <button class="button is-small is-charcoal" type="submit">Buscar</button>
+            </div>
+            {% if buscar_med %}
+            <div class="control">
+              <a href="/web/portal-paciente?paciente_id={{ paciente_activo.id }}" class="button is-small is-light">Todos</a>
+            </div>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+
+      <div class="columns is-multiline">
+        {% for m in medicos %}
+        <div class="column is-4-desktop is-6-tablet">
+          <div class="panel-card">
+            <div>
+              <div class="level is-mobile mb-2">
+                <span class="tag is-dark is-light">ID #{{ m.id }}</span>
+                <span class="is-size-7 has-text-grey">{{ m.consultorio }}</span>
+              </div>
+              <h3 class="title is-5 mb-1">{{ m.nombre }}</h3>
+              <p class="is-size-7 has-text-weight-semibold has-text-grey-dark mb-3">{{ m.especialidad }}</p>
+              <div class="badge-horario mb-3">
+                <strong>Horario disponible:</strong><br>{{ m.disponibilidad }}
+              </div>
+            </div>
+            <div class="level is-mobile pt-2" style="border-top: 1px solid #EFEAE1;">
+              <span class="is-size-7 has-text-grey">Costo consulta: <strong class="has-text-dark is-size-6">{{ m.tarifa }}</strong></span>
+              <button type="button" class="button is-small is-charcoal" onclick="preseleccionarMedico('{{ m.id }}')">Elegir</button>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="column is-12">
+          <div class="box has-text-centered">No se encontraron médicos con ese filtro.</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="columns is-variable is-5 mb-6" id="formulario-cita">
+      <div class="column is-5">
+        <div class="panel-card">
+          <div>
+            <h2 class="title is-4 mb-1">1. Agendar Cita Médica</h2>
+            <p class="is-size-7 has-text-grey mb-4">Completa los datos y haz clic en continuar para abrir la pasarela de pago.</p>
+            <form method="post" action="/web/citas/nueva" id="formAgendarCita">
+              <input type="hidden" name="origen" value="/web/portal-paciente?paciente_id={{ paciente_activo.id }}" />
+              <input type="hidden" name="paciente_id" value="{{ paciente_activo.id }}" />
+
+              <div class="field">
+                <label class="label is-size-7">Médico, Horario y Tarifa *</label>
+                <div class="select is-small is-fullwidth">
+                  <select name="medico_id" id="selectMedicoCita" required>
+                    <option value="" data-nombre="" data-tarifa="" data-horario="">-- Elige médico --</option>
+                    {% for m in todos_medicos %}
+                    <option value="{{ m.id }}" data-nombre="{{ m.nombre }}" data-tarifa="{{ m.tarifa }}" data-horario="{{ m.disponibilidad }}">
+                      {{ m.nombre }} | {{ m.especialidad }} — {{ m.tarifa }} ({{ m.disponibilidad }})
+                    </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label is-size-7">Fecha y Hora deseada *</label>
+                <input class="input is-small" type="datetime-local" name="fecha_hora" id="inputFechaHoraCita" required />
+                <p class="help is-size-7 has-text-grey">Solo se permiten citas dentro del horario disponible del médico.</p>
+              </div>
+
+              <div class="field">
+                <label class="label is-size-7">Motivo de la consulta *</label>
+                <textarea class="textarea is-small" name="motivo" id="inputMotivoCita" rows="2" placeholder="Describe brevemente tus síntomas o motivo..." required></textarea>
+              </div>
+
+              <button type="button" class="button is-charcoal is-fullwidth mt-4" onclick="abrirModalPago()">
+                Continuar al Pago de la Cita &rarr;
+              </button>
+
+              <!-- MODAL DESPLEGABLE OBLIGATORIO DE PAGO -->
+              <div class="modal" id="modalPagoCita">
+                <div class="modal-background" onclick="cerrarModalPago()"></div>
+                <div class="modal-card" style="max-width: 480px; border-radius: 8px;">
+                  <header class="modal-card-head" style="background-color: #F6F3EE; border-bottom: 1px solid #DFD8CC;">
+                    <p class="modal-card-title is-size-5 has-text-weight-semibold">Confirmar Pago de Cita</p>
+                    <button type="button" class="delete" aria-label="close" onclick="cerrarModalPago()"></button>
+                  </header>
+                  <section class="modal-card-body">
+                    <div class="notification is-light mb-4" style="border: 1px solid #DFD8CC;">
+                      <p class="is-size-7 has-text-grey is-uppercase">Resumen de tu reserva</p>
+                      <p class="is-size-6 mb-1"><strong>Médico:</strong> <span id="resumenMedico">-</span></p>
+                      <p class="is-size-6 mb-1"><strong>Fecha y hora:</strong> <span id="resumenFecha">-</span></p>
+                      <p class="is-size-5 mt-2"><strong>Valor a pagar:</strong> <span class="tag is-dark is-medium" id="resumenTarifa">$0</span></p>
+                    </div>
+
+                    <div class="field">
+                      <label class="label is-size-7">Selecciona tu Método de Pago (Obligatorio) *</label>
+                      <div class="select is-fullwidth">
+                        <select name="metodo_pago" id="selectMetodoPago" onchange="actualizarCampoPago()" required>
+                          <option value="">-- Elige un método de pago para continuar --</option>
+                          <option value="Nequi">Nequi (Transferencia / QR)</option>
+                          <option value="Daviplata">Daviplata</option>
+                          <option value="Tarjeta de Crédito / Débito">Tarjeta de Crédito / Débito</option>
+                          <option value="PSE / Transferencia Bancaria">PSE / Transferencia Bancaria</option>
+                          <option value="Efectivo en consultorio">Efectivo en consultorio (Pagar al llegar)</option>
+                        </select>
+                      </div>
+                      <p class="help is-danger" id="errorMetodoPago" style="display: none;">Debes seleccionar un método de pago para poder agendar la cita.</p>
+                    </div>
+
+                    <div class="field mt-3" id="cajaReferenciaPago" style="display: none;">
+                      <label class="label is-size-7" id="labelReferenciaPago">Número de comprobante / últimos 4 dígitos</label>
+                      <input class="input is-small" type="text" name="referencia_pago" id="inputReferenciaPago" placeholder="Ej. Comprobante #98421 o **** 4512" />
+                      <p class="help is-size-7 has-text-grey" id="ayudaPago"></p>
+                    </div>
+                  </section>
+                  <footer class="modal-card-foot" style="background-color: #FAF9F6; border-top: 1px solid #DFD8CC; justify-content: space-between;">
+                    <button type="button" class="button is-small is-light" onclick="cerrarModalPago()">Volver</button>
+                    <button type="submit" class="button is-sage" id="btnConfirmarPagoFinal" disabled>
+                      Confirmar Pago y Agendar Cita
+                    </button>
+                  </footer>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="column is-7">
+        <div class="panel-card">
+          <div>
+            <h2 class="title is-4 mb-1">Mis Citas Agendadas</h2>
+            <p class="is-size-7 has-text-grey mb-4">Historial, estado de tu cita y comprobante de pago.</p>
+            <div class="table-container">
+              <table class="table is-fullwidth is-striped is-size-7">
+                <thead>
+                  <tr>
+                    <th>Cita #</th>
+                    <th>Fecha y Hora</th>
+                    <th>Médico</th>
+                    <th>Pago</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in citas_paciente %}
+                  {% set med = medicos_map.get(c.medico_id) %}
+                  <tr>
+                    <td><strong>#{{ c.id }}</strong></td>
+                    <td>{{ c.fecha_hora.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ med.nombre if med else 'Médico' }}<br><span class="has-text-grey">{{ med.tarifa if med else '' }} &bull; {{ med.consultorio if med else '' }}</span></td>
+                    <td>
+                      {% set metodo_actual = c.metodo_pago or 'Efectivo en consultorio' %}
+                      {% if 'Efectivo' in metodo_actual %}
+                        <span class="tag is-small is-warning is-light has-text-weight-semibold">SALDO PENDIENTE</span><br>
+                        <span class="is-size-7 has-text-grey-dark">{{ metodo_actual }}</span>
+                      {% else %}
+                        <span class="tag is-small is-success is-light has-text-weight-semibold">SALDO CANCELADO</span><br>
+                        <span class="is-size-7 has-text-grey-dark"><strong>{{ metodo_actual }}</strong>{% if c.referencia_pago and 'Saldo' not in c.referencia_pago and 'Pagado' not in c.referencia_pago %} ({{ c.referencia_pago }}){% endif %}</span>
+                      {% endif %}
+                    </td>
+                    <td><span class="tag is-light is-uppercase">{{ c.estado.value }}</span></td>
+                    <td>
+                      {% if c.estado.value in ['pendiente', 'confirmada'] %}
+                      <form method="post" action="/web/citas/{{ c.id }}/estado/cancelar">
+                        <input type="hidden" name="origen" value="/web/portal-paciente?paciente_id={{ paciente_activo.id }}" />
+                        <button class="button is-small is-warning is-light" type="submit">Cancelar</button>
+                      </form>
+                      {% else %}
+                      <span class="has-text-grey">-</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% else %}
+                  <tr><td colspan="6" class="has-text-centered has-text-grey">Aún no tienes citas registradas. Agenda una a la izquierda.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+function preseleccionarMedico(id) {
+  const select = document.getElementById("selectMedicoCita");
+  if (select) {
+    select.value = id;
+    document.getElementById("formulario-cita").scrollIntoView({ behavior: "smooth" });
+  }
+}
+
+function abrirModalPago() {
+  const selectMed = document.getElementById("selectMedicoCita");
+  const fechaInput = document.getElementById("inputFechaHoraCita");
+  const motivoInput = document.getElementById("inputMotivoCita");
+
+  if (!selectMed.value || !fechaInput.value || !motivoInput.value.trim()) {
+    alert("Por favor completa el médico, la fecha/hora y el motivo de la consulta antes de pasar al pago.");
+    return;
+  }
+
+  const opcion = selectMed.options[selectMed.selectedIndex];
+  document.getElementById("resumenMedico").textContent = opcion.getAttribute("data-nombre");
+  document.getElementById("resumenTarifa").textContent = opcion.getAttribute("data-tarifa");
+  document.getElementById("resumenFecha").textContent = fechaInput.value.replace("T", " ");
+
+  document.getElementById("modalPagoCita").classList.add("is-active");
+}
+
+function cerrarModalPago() {
+  document.getElementById("modalPagoCita").classList.remove("is-active");
+}
+
+function actualizarCampoPago() {
+  const metodo = document.getElementById("selectMetodoPago").value;
+  const caja = document.getElementById("cajaReferenciaPago");
+  const label = document.getElementById("labelReferenciaPago");
+  const ayuda = document.getElementById("ayudaPago");
+  const btnConfirmar = document.getElementById("btnConfirmarPagoFinal");
+  const errorMsg = document.getElementById("errorMetodoPago");
+
+  if (!metodo) {
+    btnConfirmar.disabled = true;
+    errorMsg.style.display = "block";
+    caja.style.display = "none";
+    return;
+  }
+
+  btnConfirmar.disabled = false;
+  errorMsg.style.display = "none";
+
+  if (metodo === "Efectivo en consultorio") {
+    caja.style.display = "none";
+  } else {
+    caja.style.display = "block";
+    if (metodo === "Nequi" || metodo === "Daviplata") {
+      label.textContent = "Número de celular o referencia " + metodo;
+      ayuda.textContent = "Envía el valor de la consulta al 300-555-0199 (" + metodo + ") y escribe el código de referencia.";
+    } else if (metodo === "Tarjeta de Crédito / Débito") {
+      label.textContent = "Últimos 4 dígitos de la tarjeta / Autorización";
+      ayuda.textContent = "Ingresa los últimos 4 dígitos de tu tarjeta o número de aprobación.";
+    } else {
+      label.textContent = "Referencia de transferencia PSE";
+      ayuda.textContent = "Escribe el número CUS o comprobante de tu banco.";
+    }
+  }
+}
+</script>
+{% endblock %}

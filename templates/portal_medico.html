@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="level mb-5">
+      <div class="level-left">
+        <div>
+          <span class="tag is-success is-light is-uppercase mb-1">Área Médica</span>
+          <h1 class="title is-3">Portal del Médico / Especialista</h1>
+        </div>
+      </div>
+      <div class="level-right">
+        <div class="buttons">
+          {% if medico_activo %}
+          <a href="/web/portal-medico" class="button is-small is-warning is-light">Cerrar sesión</a>
+          {% endif %}
+          <a href="/" class="button is-small is-light">&larr; Volver al inicio</a>
+        </div>
+      </div>
+    </div>
+
+    {% if not medico_activo %}
+    <!-- PANTALLA DE ACCESO MÉDICO: REGISTRO O INGRESO CON NOMBRE COMPLETO + LICENCIA -->
+    <div class="columns is-variable is-5">
+      <div class="column is-7">
+        <div class="panel-card">
+          <div>
+            <span class="tag is-dark is-light is-uppercase mb-2">¿Nuevo Especialista?</span>
+            <h2 class="title is-4 mb-1">Registrar Perfil Médico</h2>
+            <p class="is-size-7 has-text-grey mb-4">Crea tu perfil indicando tus especialidades, horarios de disponibilidad y tarifa de consulta.</p>
+            <form method="post" action="/web/medicos/nuevo">
+              <input type="hidden" name="origen" value="/web/portal-medico" />
+              <div class="columns is-multiline is-variable is-2">
+                <div class="column is-7">
+                  <label class="label is-size-7">Nombre completo del Doctor(a) *</label>
+                  <input class="input is-small" type="text" name="nombre" placeholder="Ej. Dra. Camila Restrepo" required />
+                </div>
+                <div class="column is-5">
+                  <label class="label is-size-7">Registro / Licencia Médica *</label>
+                  <input class="input is-small" type="text" name="licencia" placeholder="Ej. RM-84512" required />
+                </div>
+                <div class="column is-12">
+                  <label class="label is-size-7">Especialidades (puedes poner varias separadas por coma) *</label>
+                  <input class="input is-small" type="text" name="especialidad" placeholder="Ej. Pediatría, Medicina General" required />
+                </div>
+                <div class="column is-12">
+                  <label class="label is-size-7">Días y Horarios Disponibles *</label>
+                  <input class="input is-small" type="text" name="disponibilidad" placeholder="Ej. Lunes a Viernes 08:00 - 16:00" required />
+                </div>
+                <div class="column is-6">
+                  <label class="label is-size-7">Consultorio</label>
+                  <input class="input is-small" type="text" name="consultorio" value="Consultorio 102" />
+                </div>
+                <div class="column is-6">
+                  <label class="label is-size-7">Valor Consulta</label>
+                  <input class="input is-small" type="text" name="tarifa" value="$90.000 COP" />
+                </div>
+              </div>
+              <button type="submit" class="button is-sage is-fullwidth mt-4">Crear Perfil y Entrar &rarr;</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="column is-5">
+        <div class="panel-card">
+          <div>
+            <span class="tag is-success is-light is-uppercase mb-2">¿Ya estás registrado?</span>
+            <h2 class="title is-4 mb-1">Ingresar a mi Agenda</h2>
+            <p class="is-size-7 has-text-grey mb-4">Escribe tu nombre completo y tu número de registro o licencia médica para administrar tus horarios y citas.</p>
+
+            <form method="post" action="/web/portal-medico/ingresar">
+              <div class="field">
+                <label class="label is-size-7">Nombre completo *</label>
+                <input class="input is-small" type="text" name="nombre" placeholder="Ej. Dra. Camila Restrepo" required />
+              </div>
+              <div class="field">
+                <label class="label is-size-7">Registro / Licencia Médica *</label>
+                <input class="input is-small" type="text" name="licencia" placeholder="Ej. RM-84512" required />
+              </div>
+              <button type="submit" class="button is-charcoal is-fullwidth mt-4">Ingresar a mi Portal &rarr;</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- PANEL PRIVADO DEL MÉDICO AUTENTICADO -->
+    <div class="notification is-white mb-5" style="border: 1px solid #DFD8CC;">
+      <p class="is-size-7 has-text-grey is-uppercase">Sesión Médica Activa</p>
+      <p class="title is-5 mb-0">{{ medico_activo.nombre }} <span class="tag is-dark is-light ml-2">ID #{{ medico_activo.id }}</span></p>
+      <p class="is-size-7 has-text-grey mt-1">Licencia: <strong>{{ medico_activo.licencia }}</strong> &bull; {{ medico_activo.consultorio }} &bull; Tarifa: <strong>{{ medico_activo.tarifa }}</strong></p>
+    </div>
+
+    <div class="columns is-variable is-5 mb-6">
+      <div class="column is-5">
+        <div class="panel-card">
+          <div>
+            <h2 class="title is-4 mb-1">Mi Disponibilidad y Tarifas</h2>
+            <p class="is-size-7 has-text-grey mb-4">Actualiza tus horarios libres, especialidades o costo de consulta.</p>
+
+            <form method="post" action="/web/medicos/{{ medico_activo.id }}/disponibilidad">
+              <div class="field">
+                <label class="label is-size-7">Especialidades que atiende</label>
+                <input class="input is-small" type="text" name="especialidad" value="{{ medico_activo.especialidad }}" required />
+              </div>
+              <div class="field">
+                <label class="label is-size-7">Días y horas disponibles</label>
+                <input class="input is-small" type="text" name="disponibilidad" value="{{ medico_activo.disponibilidad }}" required />
+              </div>
+              <div class="columns is-variable is-2">
+                <div class="column is-6">
+                  <label class="label is-size-7">Consultorio</label>
+                  <input class="input is-small" type="text" name="consultorio" value="{{ medico_activo.consultorio }}" required />
+                </div>
+                <div class="column is-6">
+                  <label class="label is-size-7">Tarifa de consulta</label>
+                  <input class="input is-small" type="text" name="tarifa" value="{{ medico_activo.tarifa }}" required />
+                </div>
+              </div>
+              <button type="submit" class="button is-charcoal is-fullwidth mt-3">Guardar Cambios</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="column is-7">
+        <div class="panel-card">
+          <div>
+            <h2 class="title is-4 mb-1">Mis Citas Programadas</h2>
+            <p class="is-size-7 has-text-grey mb-4">Confirma, marca como atendida o cancela las citas de tus pacientes.</p>
+
+            <div class="table-container">
+              <table class="table is-fullwidth is-striped is-size-7">
+                <thead>
+                  <tr>
+                    <th>Cita #</th>
+                    <th>Fecha y Hora</th>
+                    <th>Paciente (ID)</th>
+                    <th>RH / Alergias</th>
+                    <th>Motivo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in citas_medico %}
+                  {% set pac = pacientes_map.get(c.paciente_id) %}
+                  <tr>
+                    <td><strong>#{{ c.id }}</strong></td>
+                    <td>{{ c.fecha_hora.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ pac.nombre if pac else 'Paciente' }} <strong>(#{{ c.paciente_id }})</strong></td>
+                    <td>{% if pac %}{{ pac.tipo_sangre }} / {{ pac.alergias }}{% else %}-{% endif %}</td>
+                    <td>{{ c.motivo }}</td>
+                    <td><span class="tag is-light is-uppercase">{{ c.estado.value }}</span></td>
+                    <td>
+                      <div class="buttons are-small">
+                        {% if c.estado.value == 'pendiente' %}
+                        <form method="post" action="/web/citas/{{ c.id }}/estado/confirmar">
+                          <input type="hidden" name="origen" value="/web/portal-medico?medico_id={{ medico_activo.id }}" />
+                          <button class="button is-dark" type="submit">Confirmar</button>
+                        </form>
+                        {% endif %}
+                        {% if c.estado.value == 'confirmada' %}
+                        <form method="post" action="/web/citas/{{ c.id }}/estado/atender">
+                          <input type="hidden" name="origen" value="/web/portal-medico?medico_id={{ medico_activo.id }}" />
+                          <button class="button is-success is-light" type="submit">Atender</button>
+                        </form>
+                        {% endif %}
+                        {% if c.estado.value in ['pendiente', 'confirmada'] %}
+                        <form method="post" action="/web/citas/{{ c.id }}/estado/cancelar">
+                          <input type="hidden" name="origen" value="/web/portal-medico?medico_id={{ medico_activo.id }}" />
+                          <button class="button is-warning is-light" type="submit">Cancelar</button>
+                        </form>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                  {% else %}
+                  <tr><td colspan="7" class="has-text-centered has-text-grey">No tienes citas asignadas actualmente.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box has-background-white is-shadowless" style="border: 1px solid #DFD8CC;">
+      <div class="level mb-4">
+        <div class="level-left">
+          <div>
+            <h2 class="title is-4 mb-1">Buscar Paciente por ID, Nombre o Cédula</h2>
+            <p class="is-size-7 has-text-grey">Consulta antecedentes, grupo RH y alergias antes de atender consulta.</p>
+          </div>
+        </div>
+        <div class="level-right">
+          <form method="get" action="/web/portal-medico" class="field has-addons">
+            <input type="hidden" name="medico_id" value="{{ medico_activo.id }}" />
+            <div class="control">
+              <input class="input is-small" type="text" name="buscar_pac" value="{{ buscar_pac }}" placeholder="ID, nombre o cédula..." />
+            </div>
+            <div class="control">
+              <button class="button is-small is-charcoal" type="submit">Buscar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="table is-fullwidth is-striped is-size-7">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Cédula</th>
+              <th>Teléfono</th>
+              <th>RH</th>
+              <th>Alergias</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in pacientes %}
+            <tr>
+              <td><strong>#{{ p.id }}</strong></td>
+              <td>{{ p.nombre }}</td>
+              <td>{{ p.documento }}</td>
+              <td>{{ p.telefono }}</td>
+              <td>{{ p.tipo_sangre }}</td>
+              <td>{{ p.alergias }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="has-text-centered has-text-grey">No se encontraron pacientes.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

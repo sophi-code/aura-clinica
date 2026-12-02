@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-editorial py-6">
+  <div class="container">
+    <div class="has-text-centered mb-6">
+      <p class="is-size-7 is-uppercase has-text-grey mb-2" style="letter-spacing: 0.18em;">Plataforma Clínica Unificada</p>
+      <h1 class="title is-1 has-text-weight-normal mb-3">Bienvenido a AURA CLINIC</h1>
+      <p class="subtitle is-6 has-text-grey-dark" style="max-width: 620px; margin: 0 auto;">
+        Selecciona tu perfil para gestionar citas médicas, consultar disponibilidad de especialistas o actualizar horarios de atención.
+      </p>
+    </div>
+
+    <div class="columns is-variable is-6 is-centered mb-6">
+      <div class="column is-5">
+        <div class="panel-card">
+          <div>
+            <span class="tag is-light is-uppercase mb-3">Acceso Pacientes</span>
+            <h2 class="title is-3 mb-2">Soy Paciente</h2>
+            <p class="is-size-6 has-text-grey-dark mb-4">
+              Registra tus datos clínicos, consulta especialidades y horarios disponibles de los médicos, agenda tu cita y busca tu historial por ID o nombre.
+            </p>
+          </div>
+          <a href="/web/portal-paciente" class="button is-charcoal is-medium is-fullwidth">Entrar como Paciente &rarr;</a>
+        </div>
+      </div>
+
+      <div class="column is-5">
+        <div class="panel-card">
+          <div>
+            <span class="tag is-success is-light is-uppercase mb-3">Acceso Especialistas</span>
+            <h2 class="title is-3 mb-2">Soy Médico / Doctor</h2>
+            <p class="is-size-6 has-text-grey-dark mb-4">
+              Crea tu perfil profesional, define tus especialidades, configura los días y horas en que estás disponible, y administra las citas de tus pacientes.
+            </p>
+          </div>
+          <a href="/web/portal-medico" class="button is-sage is-medium is-fullwidth">Entrar como Médico &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="columns is-mobile is-multiline">
+      <div class="column is-3-desktop is-6-mobile">
+        <div class="stat-box">
+          <p class="heading has-text-grey">Pacientes Activos</p>
+          <p class="title is-2">{{ total_pacientes }}</p>
+        </div>
+      </div>
+      <div class="column is-3-desktop is-6-mobile">
+        <div class="stat-box">
+          <p class="heading has-text-grey">Especialistas</p>
+          <p class="title is-2">{{ total_medicos }}</p>
+        </div>
+      </div>
+      <div class="column is-3-desktop is-6-mobile">
+        <div class="stat-box">
+          <p class="heading has-text-grey">Citas Pendientes</p>
+          <p class="title is-2">{{ pendientes }}</p>
+        </div>
+      </div>
+      <div class="column is-3-desktop is-6-mobile">
+        <div class="stat-box">
+          <p class="heading has-text-grey">Citas Confirmadas</p>
+          <p class="title is-2">{{ confirmadas }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="level mb-5">
+      <div class="level-left">
+        <div>
+          <h2 class="title is-4 mb-1">Disponibilidad Médica Actual</h2>
+          <p class="is-size-7 has-text-grey">Consulta especialidades, horarios de atención y tarifas antes de agendar.</p>
+        </div>
+      </div>
+      <div class="level-right">
+        <a href="/web/portal-paciente" class="button is-small is-charcoal">Agendar Cita &rarr;</a>
+      </div>
+    </div>
+
+    <div class="columns is-multiline">
+      {% for m in medicos %}
+      <div class="column is-4-desktop is-6-tablet">
+        <div class="panel-card">
+          <div>
+            <div class="level is-mobile mb-2">
+              <span class="tag is-dark is-light">ID #{{ m.id }}</span>
+              <span class="is-size-7 has-text-grey">{{ m.consultorio }}</span>
+            </div>
+            <h3 class="title is-5 mb-1">{{ m.nombre }}</h3>
+            <p class="is-size-7 has-text-weight-semibold has-text-grey-dark mb-3">{{ m.especialidad }}</p>
+            <div class="badge-horario mb-3">
+              <strong>Horario disponible:</strong><br>{{ m.disponibilidad }}
+            </div>
+          </div>
+          <div class="level is-mobile pt-2" style="border-top: 1px solid #EFEAE1;">
+            <span class="is-size-7 has-text-grey">Consulta: <strong>{{ m.tarifa }}</strong></span>
+            <a href="/web/portal-paciente" class="button is-small is-charcoal">Reservar</a>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="column is-12">
+        <div class="box has-text-centered">No hay médicos registrados todavía.</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
