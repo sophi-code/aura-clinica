@@ -382,3 +382,26 @@ def crear_medico_web(
     except Exception as e:
         detalle = getattr(e, "detail", str(e))
         return RedirectResponse(f"{origen}{sep}err={detalle}", status_code=303)
+
+
+@router.get("/web/reportes", response_class=HTMLResponse)
+def vista_reportes(request: Request):
+    lista_p, lista_m, lista_c = pacientes.repo.all(), medicos.repo.all(), citas.repo.all()
+    conteo = {"pendiente": 0, "confirmada": 0, "atendida": 0, "cancelada": 0}
+    med_map = {m.id: m for m in lista_m}
+    citas_med = {m.id: 0 for m in lista_m}
+    ingresos = 0
+    for c in lista_c:
+        est = c.estado.value if hasattr(c.estado, "value") else str(c.estado)
+        if est in conteo: conteo[est] += 1
+        if c.medico_id in citas_med: citas_med[c.medico_id] += 1
+        if est != "cancelada" and c.medico_id in med_map:
+            dig = "".join(ch for ch in med_map[c.medico_id].tarifa if ch.isdigit())
+            if dig: ingresos += int(dig)
+    resumen = [{"nombre": m.nombre, "especialidad": m.especialidad, "consultorio": m.consultorio, "tarifa": m.tarifa, "total_citas": citas_med.get(m.id, 0)} for m in lista_m]
+    return templates.TemplateResponse(request, "reportes.html", {
+        "title": "Reportes y Estadísticas", "total_pacientes": len(lista_p), "total_medicos": len(lista_m), "total_citas": len(lista_c),
+        "ingresos_estimados": ingresos, "estados_labels": ["Pendientes", "Confirmadas", "Atendidas", "Canceladas"],
+        "estados_data": [conteo["pendiente"], conteo["confirmada"], conteo["atendida"], conteo["cancelada"]],
+        "medicos_labels": [m.nombre for m in lista_m], "medicos_data": [citas_med[m.id] for m in lista_m], "resumen_medicos": resumen
+    })

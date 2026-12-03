@@ -1,31 +1,27 @@
-<div class="top-bar py-2 has-text-centered">
-  <span>ATENCIÓN MÉDICA INTEGRAL &bull; PORTAL DE PACIENTES Y ESPECIALISTAS &bull; BOGOTÁ, CO</span>
 </div>
-
 <nav class="navbar is-editorial" role="navigation" aria-label="main navigation">
   <div class="container">
     <div class="navbar-brand">
       <a class="navbar-item has-text-weight-bold is-size-4" href="/">AURA CLINIC</a>
       <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarClinica">
-        <span aria-hidden="true"></span>
-        <span aria-hidden="true"></span>
-        <span aria-hidden="true"></span>
-        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
       </a>
     </div>
-
     <div id="navbarClinica" class="navbar-menu">
       <div class="navbar-start">
         <a class="navbar-item" href="/">Inicio</a>
         <a class="navbar-item" href="/web/portal-paciente">Portal Pacientes</a>
         <a class="navbar-item" href="/web/portal-medico">Portal Médicos</a>
+        <a class="navbar-item" href="/web/reportes">Reportes y Estadísticas</a>
       </div>
       <div class="navbar-end">
         <div class="navbar-item">
-          <div class="buttons">
-            <a class="button is-small is-charcoal" href="/docs" target="_blank">API Docs</a>
-          </div>
+          <form action="/web/portal-paciente" method="get" class="field has-addons mb-0">
+            <div class="control"><input class="input is-small" type="text" name="buscar_med" placeholder="Buscar médico o especialidad..." /></div>
+            <div class="control"><button type="submit" class="button is-small is-charcoal">Buscar</button></div>
+          </form>
         </div>
+        <div class="navbar-item"><a class="button is-small is-light" href="/docs" target="_blank">API Docs</a></div>
       </div>
     </div>
   </div>

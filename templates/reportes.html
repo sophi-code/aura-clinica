@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="mb-5">
+      <p class="is-uppercase has-text-grey is-size-7 has-text-weight-semibold">Analítica Clínica en Tiempo Real</p>
+      <h1 class="title is-2">Dashboard de Reportes y Estadísticas</h1>
+      <p class="subtitle is-6 has-text-grey">Resumen operativo de pacientes, especialistas y estado de agendas médicas.</p>
+    </div>
+    <div class="columns is-multiline mb-5">
+      <div class="column is-3"><div class="box has-text-centered"><p class="heading">Pacientes Registrados</p><p class="title is-2">{{ total_pacientes }}</p></div></div>
+      <div class="column is-3"><div class="box has-text-centered"><p class="heading">Médicos Activos</p><p class="title is-2">{{ total_medicos }}</p></div></div>
+      <div class="column is-3"><div class="box has-text-centered"><p class="heading">Total de Citas</p><p class="title is-2">{{ total_citas }}</p></div></div>
+      <div class="column is-3"><div class="box has-text-centered"><p class="heading">Ingresos Estimados</p><p class="title is-3 has-text-success">${{ "{:,}".format(ingresos_estimados).replace(",", ".") }}</p></div></div>
+    </div>
+    <div class="columns">
+      <div class="column is-6"><div class="box"><h2 class="title is-5 mb-4">Citas por Estado Operativo</h2><canvas id="chartEstados" height="220"></canvas></div></div>
+      <div class="column is-6"><div class="box"><h2 class="title is-5 mb-4">Demanda de Citas por Especialista</h2><canvas id="chartMedicos" height="220"></canvas></div></div>
+    </div>
+    <div class="box mt-4">
+      <h2 class="title is-5 mb-3">Consolidado por Especialista</h2>
+      <div class="table-container">
+        <table class="table is-fullwidth is-striped is-hoverable">
+          <thead><tr><th>Especialista</th><th>Especialidad</th><th>Consultorio</th><th>Tarifa</th><th>Citas Asignadas</th></tr></thead>
+          <tbody>
+            {% for item in resumen_medicos %}
+            <tr>
+              <td class="has-text-weight-semibold">{{ item.nombre }}</td><td>{{ item.especialidad }}</td><td>{{ item.consultorio }}</td><td>{{ item.tarifa }}</td>
+              <td><span class="tag is-dark is-rounded">{{ item.total_citas }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  new Chart(document.getElementById('chartEstados'), {
+    type: 'doughnut',
+    data: { labels: {{ estados_labels | tojson }}, datasets: [{ data: {{ estados_data | tojson }}, backgroundColor: ['#f59e0b', '#10b981', '#3b82f6', '#ef4444'], borderWidth: 1 }] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+  new Chart(document.getElementById('chartMedicos'), {
+    type: 'bar',
+    data: { labels: {{ medicos_labels | tojson }}, datasets: [{ label: 'Citas Agendadas', data: {{ medicos_data | tojson }}, backgroundColor: '#2c3e50', borderRadius: 6 }] },
+    options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }, plugins: { legend: { display: false } } }
+  });
+</script>
+{% endblock %}
