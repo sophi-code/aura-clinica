@@ -115,6 +115,10 @@ def portal_paciente(
     msg: str | None = None,
     err: str | None = None,
 ):
+    if request.query_params.get("logout"):
+        resp = RedirectResponse("/web/portal-paciente", status_code=303)
+        resp.delete_cookie("aura_paciente_id")
+        return resp
     if paciente_id is None and request.cookies.get("aura_paciente_id", "").isdigit():
         paciente_id = int(request.cookies["aura_paciente_id"])
     todas_p = {p.id: p for p in pacientes.repo.all()}
@@ -178,6 +182,10 @@ def portal_medico(
     msg: str | None = None,
     err: str | None = None,
 ):
+    if request.query_params.get("logout"):
+        resp = RedirectResponse("/web/portal-medico", status_code=303)
+        resp.delete_cookie("aura_medico_id")
+        return resp
     if medico_id is None and request.cookies.get("aura_medico_id", "").isdigit():
         medico_id = int(request.cookies["aura_medico_id"])
     todos_m = medicos.repo.all()
