@@ -105,6 +105,8 @@ def portal_paciente(
     msg: str | None = None,
     err: str | None = None,
 ):
+    if paciente_id is None and request.cookies.get("aura_paciente_id", "").isdigit():
+        paciente_id = int(request.cookies["aura_paciente_id"])
     todas_p = {p.id: p for p in pacientes.repo.all()}
     todas_m = {m.id: m for m in medicos.repo.all()}
     paciente_activo = todas_p.get(paciente_id) if paciente_id else None
@@ -150,10 +152,9 @@ def ingresar_paciente(
             "/web/portal-paciente?err=Datos+incorrectos.+Verifica+que+tu+nombre+completo+y+cédula+coincidan+con+tu+registro",
             status_code=303,
         )
-    return RedirectResponse(
-        f"/web/portal-paciente?paciente_id={encontrado.id}&msg=Bienvenido(a)+{encontrado.nombre}",
-        status_code=303,
-    )
+    resp = RedirectResponse(f"/web/portal-paciente?paciente_id={encontrado.id}&msg=Bienvenido(a)+{encontrado.nombre}", status_code=303)
+    resp.set_cookie("aura_paciente_id", str(encontrado.id))
+    return resp
 
 
 # ==================== PORTAL MÉDICOS ====================
@@ -166,6 +167,8 @@ def portal_medico(
     msg: str | None = None,
     err: str | None = None,
 ):
+    if medico_id is None and request.cookies.get("aura_medico_id", "").isdigit():
+        medico_id = int(request.cookies["aura_medico_id"])
     todos_m = medicos.repo.all()
     medico_activo = next((m for m in todos_m if m.id == medico_id), None)
 
@@ -211,10 +214,9 @@ def ingresar_medico(
             "/web/portal-medico?err=Credenciales+no+encontradas.+Verifica+tu+nombre+completo+y+registro+médico",
             status_code=303,
         )
-    return RedirectResponse(
-        f"/web/portal-medico?medico_id={encontrado.id}&msg=Bienvenido(a)+{encontrado.nombre}",
-        status_code=303,
-    )
+    resp = RedirectResponse(f"/web/portal-medico?medico_id={encontrado.id}&msg=Bienvenido(a)+{encontrado.nombre}", status_code=303)
+    resp.set_cookie("aura_medico_id", str(encontrado.id))
+    return resp
 
 
 @router.post("/web/medicos/{medico_id}/disponibilidad")
