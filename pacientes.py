@@ -1,8 +1,17 @@
+import os, shutil
+def _csv_path(nombre):
+    if os.environ.get("VERCEL"):
+        dst = os.path.join("/tmp", nombre)
+        if not os.path.exists(dst) and os.path.exists(nombre):
+            shutil.copyfile(nombre, dst)
+        return dst
+    return nombre
+
 from fastapi import APIRouter, HTTPException, Query
 from models import Paciente, PacienteCreate
 from storage import CsvRepo
 
-repo = CsvRepo("pacientes.csv", Paciente)
+repo = CsvRepo(_csv_path("pacientes.csv"), Paciente)
 router = APIRouter(prefix="/pacientes", tags=["Pacientes"])
 
 
