@@ -1,3 +1,4 @@
+import unicodedata
 import re
 from datetime import datetime, date, time
 from fastapi import APIRouter, Form, Request
@@ -10,6 +11,15 @@ from models import CitaCreate, EstadoCita, MedicoCreate, PacienteCreate
 
 router = APIRouter(include_in_schema=False)
 templates = Jinja2Templates(directory="templates")
+
+
+def _norm_texto(txt: str) -> str:
+    txt = txt.strip().lower()
+    for pref in ("dra.", "dr.", "dra ", "dr "):
+        if txt.startswith(pref):
+            txt = txt[len(pref):].strip()
+    txt = "".join(c for c in unicodedata.normalize("NFD", txt) if unicodedata.category(c) != "Mn")
+    return " ".join(txt.split())
 
 DIAS_MAP = {
     "lunes": 0,
@@ -138,12 +148,13 @@ def ingresar_paciente(
     nombre: str = Form(...),
     documento: str = Form(...),
 ):
-    nom_clean = nombre.strip().lower()
-    doc_clean = documento.strip()
+    nom_clean = _norm_texto(nombre)
+    doc_clean = "".join(ch for ch in documento if ch.isdigit()) or documento.strip()
     encontrado = next(
         (
             p for p in pacientes.repo.all()
-            if p.documento.strip() == doc_clean and p.nombre.strip().lower() == nom_clean
+            if ("".join(ch for ch in p.documento if ch.isdigit()) or p.documento.strip()) == doc_clean
+            and _norm_texto(p.nombre) == nom_clean
         ),
         None,
     )
@@ -200,12 +211,12 @@ def ingresar_medico(
     nombre: str = Form(...),
     licencia: str = Form(...),
 ):
-    nom_clean = nombre.strip().lower()
+    nom_clean = _norm_texto(nombre)
     lic_clean = licencia.strip().lower()
     encontrado = next(
         (
             m for m in medicos.repo.all()
-            if m.licencia.strip().lower() == lic_clean and m.nombre.strip().lower() == nom_clean
+            if m.licencia.strip().lower() == lic_clean and _norm_texto(m.nombre) == nom_clean
         ),
         None,
     )
